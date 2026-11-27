@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Simulasi Lini Pencucian Scrap Atap Alderon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dde3e6;--panel:#fbfcfc;--ink:#1c2a33;--mut:#5d6d77;--line:#cdd5d9;--acc:#0c6b8f;--dirty:#8a6a42;--clean:#2c9fd0;--filt:#6f9a58;--on:#1f9d5c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b20;--panel:#202a30;--ink:#e6edf0;--mut:#9aabb5;--line:#34424b;--acc:#4fb6dc;--dirty:#b58d5a;--clean:#4db8ea;--filt:#8fbf74;--on:#43c77f}}
+:root[data-theme="dark"]{--bg:#141b20;--panel:#202a30;--ink:#e6edf0;--mut:#9aabb5;--line:#34424b;--acc:#4fb6dc;--dirty:#b58d5a;--clean:#4db8ea;--filt:#8fbf74;--on:#43c77f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 Barlow,system-ui,sans-serif;display:flex}
+#stage{position:relative;flex:1;min-width:0;overflow:hidden}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.lb{position:absolute;left:0;top:0;pointer-events:none;font:600 12px/1 "Barlow Semi Condensed",system-ui,sans-serif;background:var(--panel);color:var(--ink);padding:4px 7px;border-left:3px solid var(--acc);border-radius:2px;white-space:nowrap;opacity:.95}
+.lb.e{font-size:11px;padding:3px 5px;border-left-color:var(--mut)}.lb.e.on{border-left-color:var(--on)}.lb.p{font-size:11px;padding:3px 5px;border-left-color:#d9a400}.lb.p.on{border-left-color:var(--on)}.lb.p.off{border-left-color:#c0392b}.mr.cl i{background:#c0392b}
+#views{position:absolute;left:10px;bottom:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap}
+button{font:600 13px "Barlow Semi Condensed",system-ui,sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.t[aria-pressed=false]{opacity:.55}
+#ui{width:330px;flex:none;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:16px}
+h1{font:700 21px/1.15 "Barlow Semi Condensed",system-ui,sans-serif;margin:0 0 12px}
+h2{font:600 14px "Barlow Semi Condensed",system-ui,sans-serif;margin:18px 0 6px;color:var(--mut)}
+.big{font:700 40px/1 "Barlow Semi Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums}.big small{font-size:15px;font-weight:600;color:var(--mut)}
+#capn{margin:4px 0 0;font-weight:500}.ok{color:var(--on)}.no{color:#c0392b}
+#ph{display:flex;gap:3px;margin-top:10px}#ph i{flex:1;height:6px;background:var(--line);border-radius:2px;overflow:hidden}#ph i b{display:block;height:100%;width:0;background:var(--acc)}
+#phn{margin:6px 0 0;font-weight:500}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:12px}
+.g div{border-top:1px solid var(--line);padding-top:4px}.g b{display:block;font:700 19px "Barlow Semi Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums}.g span{color:var(--mut);font-size:12px}
+.bar{display:grid;grid-template-columns:82px 1fr 36px;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.bar i{height:10px;background:var(--line);border-radius:2px;overflow:hidden}.bar i b{display:block;height:100%;transition:width .3s}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.mr{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line);font-size:13px}
+.mr i{width:8px;height:8px;border-radius:50%;background:var(--line)}.mr.on i{background:var(--on)}.mr.on{font-weight:500}.mr em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums}
+label{display:block;margin:8px 0;font-size:13px}label span{float:right;color:var(--mut);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.note{color:var(--mut);font-size:12px;margin-top:12px}
+@media(max-width:820px){body{flex-direction:column}#ui{width:auto;max-height:46%;border-left:0;border-top:1px solid var(--line)}}
+</style></head><body>
+<div id="stage"><canvas id="cv"></canvas><div id="views"></div></div>
+<aside id="ui">
+<h1>Lini pencucian scrap atap Alderon</h1>
+<div class="big"><span id="cap">0</span> <small>kg/jam kapasitas</small></div><p id="capn"></p>
+<div id="ph"></div><p id="phn"></p>
+<div class="g">
+<div><b id="bk">0</b><span>kg scrap per batch</span></div><div><b id="bt">1</b><span>batch ke-</span></div>
+<div><b id="bags">0</b><span>karung 20 kg selesai</span></div><div><b id="tot">0</b><span>kg total terkemas</span></div>
+<div><b id="hp">0</b><span>kg di hopper penampung</span></div><div><b id="clk">0:00:00</b><span>waktu proses</span></div>
+</div>
+<h2>Listrik</h2>
+<div class="g"><div><b id="pin">0</b><span>kW terpasang</span></div><div><b id="pnow">0</b><span>kW beban saat ini</span></div><div><b id="ken">0</b><span>kWh terpakai</span></div><div><b id="kt">-</b><span>kWh per ton kemasan</span></div></div>
+<div id="mt" style="margin-top:8px"></div>
+<h2>Sirkulasi air tertutup</h2>
+<div class="bar">1 Air kotor<i><b id="l0" style="background:var(--dirty)"></b></i><em id="e0"></em></div>
+<div class="bar">2 Filter<i><b id="l1" style="background:var(--filt)"></b></i><em id="e1"></em></div>
+<div class="bar">3 Air bersih<i><b id="l2" style="background:var(--clean)"></b></i><em id="e2"></em></div>
+<div class="bar">Kekeruhan<i><b id="l3" style="background:var(--dirty)"></b></i><em id="e3"></em></div>
+<div class="bar">Filter buntu<i><b id="l4" style="background:var(--filt)"></b></i><em id="e4"></em></div>
+<div class="g"><div><b id="mk">0</b><span>L air tambahan terpakai</span></div><div><b id="sl">0%</b><span>lumpur di air kotor</span></div></div>
+<h2>Jalur pipa, ukuran, kecepatan alir</h2>
+<p class="note" style="margin-top:0">Pengering rotary memakai udara panas, jadi tidak ada sirkulasi air di dalam drum. Air hanya muncul di dewatering sebelum drum (L5) dan sebagai uap sisa yang keluar cerobong. Uap itu bisa dikondensasi dan dikembalikan ke air bersih (L9, opsional).</p>
+<div id="pt"></div>
+<h2>Valve</h2><div id="vt"></div>
+<h2>Pengaturan</h2>
+<label>Isi scrap di tabung 300 L <span id="vf"></span><input id="fill" type="range" min="20" max="75" value="65"></label>
+<label>Waktu cuci <span id="vw"></span><input id="wash" type="range" min="60" max="300" step="10" value="150"></label>
+<label>Kapasitas crusher <span id="vc"></span><input id="crush" type="range" min="600" max="1500" step="50" value="1200"></label>
+<label>Debit sirkulasi air <span id="vq"></span><input id="flow" type="range" min="20" max="150" value="80"></label>
+<label>Kecepatan simulasi <span id="vs"></span><input id="spd" type="range" min="1" max="60" value="12"></label>
+<div class="row"><button class="p" id="pause">Jeda</button><button id="clean">Bilas filter dan kuras lumpur</button></div>
+<p class="note">Tabung ø0,8 × 0,6 m = 302 L, densitas curah 0,4 kg/L, jadi penuh 120 kg. Kapasitas = kg per batch × 3600 ÷ waktu siklus (isi + cuci + kuras), dibatasi kapasitas crusher. Daya motor adalah perkiraan awal untuk lini sekitar 1 ton/jam; pemanas 36 kW dengan asumsi kadar air scrap setelah dewatering sekitar 5 persen. Konfirmasikan ke vendor sebelum beli.</p>
+</aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,$=id=>document.getElementById(id),f1=(n,d)=>n.toFixed(d===undefined?1:d).replace('.',','),V=(x,y,z)=>new T.Vector3(x,y,z);
+const cv=$('cv'),stg=$('stage'),rd=new T.WebGLRenderer({canvas:cv,antialias:true});rd.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,100);
+scene.add(new T.HemisphereLight(0xffffff,0x556068,.9));const sun=new T.DirectionalLight(0xffffff,.8);sun.position.set(-6,12,8);scene.add(sun);
+const mq=matchMedia('(prefers-color-scheme: dark)'),fl=new T.MeshStandardMaterial({roughness:1});
+function theme(){const ds=document.documentElement.dataset.theme,d=ds==='dark'||(ds!=='light'&&mq.matches);scene.background=new T.Color(d?0x141b20:0xdde3e6);fl.color.set(d?0x222c32:0xc7cfd3)}
+theme();mq.addEventListener('change',theme);
+const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.25},o||{}));
+const add=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);scene.add(o);return o};
+const box=(w,h,d,m,x,y,z)=>add(new T.BoxGeometry(w,h,d),m,x,y,z),cyl=(a,b,h,m,x,y,z,s)=>add(new T.CylinderGeometry(a,b,h,s||32),m,x,y,z);
+const glass=op=>new T.MeshStandardMaterial({color:0xbfe3f2,transparent:true,opacity:op,roughness:.1,side:T.DoubleSide,depthWrite:false});
+const wmat=c=>new T.MeshStandardMaterial({color:c,transparent:true,opacity:.68,roughness:.2,depthWrite:false});
+function pipe(a,b,r,m){const v=b.clone().sub(a),o=new T.Mesh(new T.CylinderGeometry(r,r,v.length(),12),m);o.position.copy(a).addScaledVector(v,.5);o.quaternion.setFromUnitVectors(V(0,1,0),v.normalize());scene.add(o);return o}
+function screw(a,b,r){const v=b.clone().sub(a),L=v.length(),o=new T.Group();o.position.copy(a);o.quaternion.setFromUnitVectors(V(0,1,0),v.clone().normalize());scene.add(o);
+ pipe(a,b,r*1.15,glass(.22));const in_=new T.Group();o.add(in_);const sh=new T.Mesh(new T.CylinderGeometry(.025,.025,L,8),steel);sh.position.y=L/2;in_.add(sh);
+ for(let i=0;i<Math.floor(L/.09);i++){const f=new T.Mesh(new T.BoxGeometry(r*1.8,.025,.03),yel);f.position.y=.05+i*.09;f.rotation.y=i*.8;in_.add(f)}return in_}
+const steel=M(0x8e9aa3),blue=M(0x2f6f8f),yel=M(0xe3a712),dk=M(0x39434a),orange=M(0xd9622b);
+add(new T.PlaneGeometry(30,14),fl,-.8,0,-1.2).rotation.x=-Math.PI/2;
+// labels
+const labs=[],show={m:true,e:true,p:true};
+function lab(t,x,y,z,g){const e=document.createElement('div');e.className='lb '+g;e.textContent=t;stg.appendChild(e);labs.push([e,V(x,y,z),g]);return e}
+// motors and loads
+const mots=[];
+function reg(id,name,kw,mesh,lbPos,on,lf){const row=document.createElement('div');row.className='mr';row.innerHTML='<i></i><span>'+id+' '+name+'</span><em>'+f1(kw,kw%1?1:0)+' kW</em>';$('mt').appendChild(row);
+ mots.push({kw,mesh,on,lf:lf||.8,row,lb:lab(id+' '+f1(kw,kw%1?1:0)+' kW',lbPos[0],lbPos[1],lbPos[2],'e')})}
+function mot(id,name,kw,x,y,z,ax,len,r,on,lf){const m=new T.Mesh(new T.CylinderGeometry(r,r,len,20),M(0x5b6b78));m.position.set(x,y,z);if(ax==='x')m.rotation.z=Math.PI/2;if(ax==='z')m.rotation.x=Math.PI/2;scene.add(m);
+ for(let i=-2;i<=2;i++){const f=new T.Mesh(new T.CylinderGeometry(r*1.1,r*1.1,len*.04,20),dk);f.position.y=i*len*.17;m.add(f)}reg(id,name,kw,m,[x,y+r+.2,z],on,lf)}
+// ---- 1 crusher (x=-6.9) on stand
+const CX=-6.9;box(1.4,.8,1.1,blue,CX,1.45,0);[[-.6,.45],[.6,.45],[-.6,-.45],[.6,-.45]].forEach(p=>box(.08,1.05,.08,steel,CX+p[0],.525,p[1]));
+cyl(.85,.45,.7,M(0x3d86a8),CX,2.2,0,4).rotation.y=Math.PI/4;
+const sheets=[0,1,2].map(i=>{const s=box(.9,.03,.5,M(0xcfa87a),CX-.1+i*.12,2.45+i*.04,(i-1)*.2);s.rotation.z=.25-i*.2;return s});
+const fw=cyl(.28,.28,.08,yel,CX,1.45,.6);fw.rotation.x=Math.PI/2;box(.5,.05,.05,dk,CX,1.45,.65);
+const chute=box(1.25,.08,.5,steel,-5.6,.95,0);chute.rotation.z=-.165;
+// ---- 2 hopper penampung (x=-4.6) + spiral ke tangki
+const HX=-4.6,hopS=cyl(.7,.16,.7,M(0x2f6f8f),HX,.55,0,4);hopS.rotation.y=Math.PI/4;[[.5,.5],[-.5,.5],[.5,-.5],[-.5,-.5]].forEach(p=>box(.05,.9,.05,steel,HX+p[0],.45,p[1]));
+const hf=add(new T.CylinderGeometry(.62,.15,.6,4).translate(0,.3,0),M(0xcdbf9d,{roughness:1,metalness:0}),HX,.22,0);hf.rotation.y=Math.PI/4;
+const S0=V(-4.45,.35,0),S1=V(-2.05,1.55,0),spir=screw(S0,S1,.15);
+// ---- 3 tangki cuci 300 L (x=-1.7)
+const TX=-1.7,TB=.7;[[.3,.3],[-.3,.3],[.3,-.3],[-.3,-.3]].forEach(p=>cyl(.03,.03,.7,steel,TX+p[0],.35,p[1],8));
+add(new T.CylinderGeometry(.4,.4,.6,40,1,true),glass(.25),TX,1,0);add(new T.TorusGeometry(.4,.015,8,40),steel,TX,1.3,0).rotation.x=Math.PI/2;
+const ww=add(new T.CylinderGeometry(.385,.385,1,40).translate(0,.5,0),wmat(0x4db8ea),TX,TB,0);ww.scale.y=.48;
+box(1,.05,.12,steel,TX,1.32,0);box(.3,.25,.3,steel,TX,1.45,0);
+const ag=new T.Group();ag.position.set(TX,1.4,0);scene.add(ag);ag.add(new T.Mesh(new T.CylinderGeometry(.02,.02,.9),steel).translateY(-.45));
+[0,1].forEach(i=>{const p=new T.Mesh(new T.BoxGeometry(.5,.04,.07),steel);p.position.y=-.65+i*.12;p.rotation.y=i*Math.PI/2;ag.add(p)});
+// ---- 4 dewatering screw pendek + 5 pengering rotary
+const D0=V(-1.2,.78,0),D1=V(.3,1.5,0),dew=screw(D0,D1,.14);box(.5,.08,.3,steel,-1.0,.6,0);
+const DX=1.5,DY=1.1,dg=new T.Group();dg.position.set(DX,DY,0);scene.add(dg);
+const dm=new T.Mesh(new T.CylinderGeometry(.55,.55,2,40,1,true),glass(.3));dm.rotation.z=Math.PI/2;dg.add(dm);
+for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,r=new T.Mesh(new T.BoxGeometry(1.9,.05,.12),steel);r.position.set(0,Math.sin(a)*.5,Math.cos(a)*.5);r.rotation.x=-a+Math.PI/2;dg.add(r)}
+[-.9,.9].forEach(x=>{const t=new T.Mesh(new T.TorusGeometry(.56,.035,8,40),yel);t.position.x=x;t.rotation.y=Math.PI/2;dg.add(t)});
+box(2.3,.12,.9,dk,DX,.5,0);cyl(.1,.1,.9,steel,2.3,2.1,0);
+const blw=box(.7,.5,.5,orange,1.7,.35,1.4),htr=box(.8,.6,.5,M(0xc0392b),.7,.4,1.4);pipe(V(1.7,.6,1.4),V(1.6,.78,.45),.08,steel);
+// ---- 6 bagging 20 kg
+const BX=3.8;cyl(.3,.1,.3,M(0x3d86a8),BX,.9,0,16);box(.7,.1,.6,yel,BX,.1,0);const chu=box(1.1,.08,.4,steel,3.05,.93,0);chu.rotation.z=-.05;
+const bagO=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(.4,.56,.3)),new T.LineBasicMaterial({color:0x888888}));bagO.position.set(BX,.48,0);scene.add(bagO);
+const bagF=add(new T.BoxGeometry(.37,1,.27).translate(0,.5,0),M(0xe8dec5,{roughness:.9}),BX,.2,0);
+box(.5,.5,.5,M(0x7d8c96),4.5,.3,.55);box(1.3,.1,1.2,M(0x9a7a4e),5.3,.05,.1);
+const bagI=new T.InstancedMesh(new T.BoxGeometry(.5,.15,.55),M(0xf1f4f0,{roughness:.9}),32);bagI.count=0;scene.add(bagI);
+// ---- box air bersekat: kotor | filter | bersih
+const WZ=-2.55,BXC=-1.5;box(3.1,.05,1.2,dk,BXC,.025,WZ);add(new T.BoxGeometry(3,.85,1.1),glass(.16),BXC,.45,WZ);
+box(.05,.85,1.1,steel,-2,.45,WZ);box(.05,.65,1.1,steel,-1,.55,WZ);
+const wc=[0x7a5832,0x6aa7a0,0x4db8ea],cx=[-2.5,-1.5,-.5],wt=cx.map((x,i)=>add(new T.BoxGeometry(.94,1,1.04).translate(0,.5,0),wmat(wc[i]),x,.05,WZ));
+const med=[[.18,.09,0x8d8a84],[.2,.28,0xd8c28a],[.08,.42,0x2b2b2b]].map(m=>cyl(.01,.01,.01,M(m[2],{roughness:1,metalness:0}),0,0,0)),mdim=[[.18,.14],[.2,.33],[.08,.47]];
+med.forEach((o,i)=>{scene.remove(o);const b=box(.94,mdim[i][0],1.04,M(med[i].material.color.getHex(),{roughness:1,metalness:0}),-1.5,mdim[i][1],WZ);med[i]=b});
+const sandC=new T.Color(0xd8c28a),sandD=new T.Color(0x6b5636);
+const P=[V(-1.7,.8,-.2),V(-1.7,.3,-.2),V(-2.3,.3,-.2),V(-2.3,.3,-2),V(-2.3,.35,WZ),V(-2.3,1.1,WZ),V(-1.5,1.1,WZ),V(-1.5,.75,WZ),V(-1.5,.15,WZ),V(-.5,.15,WZ),V(-.5,1.5,WZ),V(-.5,1.5,-.35),V(-1.6,1.5,-.35),V(-1.6,1,-.35)];
+const Q=[V(-1,.7,0),V(-1,.12,-.6),V(-2.7,.12,-.6),V(-2.7,.12,-2),V(-2.7,.3,WZ)];
+const pm0=M(0x9aa5ac),el=p=>add(new T.SphereGeometry(.055,10,10),pm0,p.x,p.y,p.z);
+const rad={3:.055,2:.038,1.5:.03,1:.021},szP=[3,3,3,3,2,2,2,0,0,2,1.5,1.5,1.5];
+const pp=(a,b,s)=>{pipe(a,b,rad[s],pm0);add(new T.SphereGeometry(rad[s]*1.25,10,10),pm0,b.x,b.y,b.z)};
+szP.forEach((s,k)=>{if(s)pp(P[k],P[k+1],s)});[0,1,2,3].forEach(k=>pp(Q[k],Q[k+1],2));
+const BWp=[V(-.5,1.5,-1.2),V(-1.5,1.5,-1.2),V(-1.5,.2,-1.2),V(-1.5,.2,-2),V(-1.5,.2,WZ),V(-1.5,.65,WZ),V(-1.8,.92,WZ),V(-2.3,.7,WZ)],SLp=[V(-2.8,.1,WZ),V(-3.5,.1,WZ),V(-3.9,.1,WZ),V(-3.9,.65,WZ)],MKp=[V(.8,1.15,-3.4),V(-.5,1.15,-3.4),V(-.5,.75,-3)],CDp=[V(2.9,.55,-.9),V(2.9,.25,-.9),V(2.9,.25,WZ),V(.1,.25,WZ),V(-.15,.3,WZ)];
+[0,1,2,3].forEach(k=>pp(BWp[k],BWp[k+1],2));[0,1,2].forEach(k=>pp(SLp[k],SLp[k+1],2));[0,1].forEach(k=>pp(MKp[k],MKp[k+1],1));[0,1,2,3].forEach(k=>pp(CDp[k],CDp[k+1],1));
+box(.5,.7,.5,M(0x6b5636,{roughness:1}),-3.9,.35,WZ);cyl(.25,.25,.9,M(0x7d8c96),2.9,1,-.9);pipe(V(2.3,2.6,0),V(2.9,2.6,-.9),.07,steel);pipe(V(2.9,2.6,-.9),V(2.9,1.45,-.9),.07,steel);
+lab('Kondensor uap (opsional)',2.9,1.65,-.9,'m');lab('Tote lumpur',-3.9,.95,WZ,'m');lab('Sumber air',.8,1.35,-3.4,'m');
+[['L1 3"',-2,.5,-.2],['L2 2"',-1.9,1.3,WZ],['L3 2"',-.3,1.0,-2],['L4 1,5"',-1,1.65,-.35],['L5 2"',-1.5,.2,-.6],['L6 2"',-1.5,1,-1.2],['L7 2"',-3.5,.3,WZ],['L8 1"',0,1.3,-3.4],['L9 1"',2.9,.4,-1.5]].forEach(l=>lab(l[0],l[1],l[2],l[3],'p'));
+const vlv=[],P1on=()=>cnt[1]+cnt[2]+cnt[3]>0,P2on=()=>cnt[1]+cnt[2]>0;
+function valve(id,nm,sz,kind,x,y,z,ax,on){const r=rad[sz]*1.5,g=new T.Group();g.position.set(x,y,z);scene.add(g);g.add(new T.Mesh(new T.SphereGeometry(r,12,12),M(kind==='check'?0x3d86a8:0x37474f)));
+ let h=null;if(kind!=='check'){h=new T.Mesh(new T.BoxGeometry(r*3.4,.02,.03),M(0x2a9d5c));h.position.y=r+.02;g.add(h)}
+ const row=document.createElement('div');row.className='mr';row.innerHTML='<i></i><span>'+id+' '+nm+', '+sz+'"</span><em></em>';$('vt').appendChild(row);
+ vlv.push({h,ax,on,row,em:row.lastChild,kind,lb:lab(id+' '+sz+'"',x,y+r+.12,z,'p')})}
+valve('V1','Ball valve drain tangki cuci',3,'ball',-2,.3,-.2,'x',P1on);valve('V2','Ball valve hisap pompa 1',2,'ball',-2.15,1.1,WZ,'x',P1on);valve('V3','Check valve tekan pompa 1',2,'check',-1.65,1.1,WZ,'x',P1on);valve('V4','Ball valve masuk filter',2,'ball',-1.5,.93,WZ,'y',P1on);
+valve('V5','Ball valve hisap pompa 2',2,'ball',-.5,1.3,WZ,'y',P2on);valve('V6','Check valve tekan pompa 2',1.5,'check',-.5,1.5,-1,'z',P2on);valve('V7','Ball valve masuk tangki cuci',1.5,'ball',-1.1,1.5,-.35,'x',P2on);valve('V8','Ball valve drain dewatering',2,'ball',-1,.41,-.3,'y',()=>cnt[3]>0);
+valve('V9','Ball valve backwash filter',2,'ball',-1.5,.7,-1.2,'y',()=>bw>0);valve('V10','Ball valve kuras lumpur',2,'ball',-3.5,.1,WZ,'x',()=>bw>0);valve('V11','Float valve air tambahan',1,'ball',-.5,1.15,-3.4,'x',()=>mkT>0);valve('V12','Ball valve kondensat pengering',1,'ball',2.9,.4,-.9,'y',()=>cnt[4]>0);
+const AR={3:.004266,2:.001909,1.5:.00114,1:.000464},pls=[['L1','Drain tangki cuci ke air kotor',3,()=>P1on()?ui('flow'):0],['L2','Pompa 1: kotor ke filter',2,()=>P1on()?ui('flow'):0],['L3','Hisap pompa 2 dari air bersih',2,()=>P2on()?ui('flow'):0],['L4','Tekan pompa 2 ke tangki cuci',1.5,()=>P2on()?ui('flow'):0],['L5','Air perasan dewatering ke kotor',2,()=>cnt[3]>0?ui('flow')*.4:0],['L6','Backwash filter',2,()=>bw>0?120:0],['L7','Kuras lumpur ke tote',2,()=>bw>0?60:0],['L8','Air tambahan (make-up)',1,()=>mkT>0?25:0],['L9','Kondensat uap pengering (opsional)',1,()=>cnt[4]>0?1.5:0]].map(a=>{const row=document.createElement('div');row.className='mr';row.innerHTML='<i></i><span>'+a[0]+' '+a[1]+'</span><em></em>';$('pt').appendChild(row);return{sz:a[2],q:a[3],row,em:row.lastChild}});
+box(.4,.3,.3,orange,-1.9,1.1,WZ);box(.4,.3,.3,orange,-.5,1.5,-1.4);
+function mkPath(pts,closed,n){const L=[],cum=[0],m=closed?pts.length:pts.length-1;for(let k=0;k<m;k++){L.push(pts[k].distanceTo(pts[(k+1)%pts.length]));cum.push(cum[k]+L[k])}
+ const im=new T.InstancedMesh(new T.SphereGeometry(.04,8,8),new T.MeshBasicMaterial(),n);scene.add(im);return{pts,m,L,cum,tot:cum[m],n,im}}
+const D=new T.Object3D(),dc=new T.Color(),cClear=new T.Color(0x4db8ea),cDirty=new T.Color(0x7a5832),cHot=new T.Color(0xff8a3d);
+function run(p,v,tm,cf){for(let i=0;i<p.n;i++){const s=((i/p.n)*p.tot+tm*v)%p.tot;let j=0;while(j<p.m-1&&p.cum[j+1]<s)j++;const q=(s-p.cum[j])/p.L[j];
+ D.position.lerpVectors(p.pts[j],p.pts[(j+1)%p.pts.length],q);D.scale.set(1,1,1);D.rotation.set(0,0,0);D.updateMatrix();p.im.setMatrixAt(i,D.matrix);p.im.setColorAt(i,cf(j,q))}p.im.instanceMatrix.needsUpdate=p.im.instanceColor.needsUpdate=true}
+const ML=mkPath(P,true,110),BL=mkPath(Q,false,26),HL=mkPath([V(1,.5,1.4),V(1.9,.55,1.4),V(1.65,.85,.45),V(1.6,1.05,0)],false,24);
+const BW=mkPath(BWp,false,22),SL=mkPath(SLp,false,14),MK=mkPath(MKp,false,12),CD=mkPath(CDp,false,14);
+const cp=[1,1,1,1,1,1,1,1,.1,.1,.1,.1,.1,.1];
+// ---- scrap pieces (setiap potongan mewakili massa tertentu)
+const N=300,pmesh=new T.InstancedMesh(new T.BoxGeometry(.07,.016,.05),M(0xffffff,{roughness:.8,metalness:0}),N);scene.add(pmesh);
+const PS=[...Array(N)].map(()=>({st:0,tt:0,m:0,a:Math.random()*6.28,r:.04+Math.random()*.3,h:Math.random(),s:Math.random(),p:Math.random()*6.28}));
+// ---- motor listrik
+const S=()=>cnt;let cnt=[0,0,0,0,0,0],ph=0,hop=250,crushOn=false,bw=0,mkT=0;
+mot('M1','Crusher',30,CX-1.0,1.45,0,'x',.6,.25,()=>crushOn,.85);
+mot('M2','Spiral hopper ke tangki',3,-4.85,.2,0,'y',.35,.14,()=>cnt[1]>0);
+mot('M3','Agitator tangki cuci',7.5,TX,1.75,0,'y',.35,.2,()=>cnt[1]+cnt[2]>0,.9);
+mot('M4','Screw dewatering',3,-.45,1.1,.4,'z',.4,.13,()=>cnt[3]>0);
+mot('M5','Penggerak drum pengering',4,DX,.3,.7,'x',.5,.15,()=>cnt[4]>0);
+mot('M6','Blower hot air',7.5,2.25,.35,1.4,'x',.5,.18,()=>cnt[4]>0,.85);
+reg('H1','Pemanas hot air',36,htr,[.7,.95,1.4],()=>cnt[3]+cnt[4]>0,1);
+mot('M7','Pompa 1 kotor ke filter',3,-1.9,1.4,WZ,'y',.3,.12,()=>cnt[1]+cnt[2]+cnt[3]>0);
+mot('M8','Pompa 2 bersih ke tangki',3,-.5,1.8,-1.4,'y',.3,.12,()=>cnt[1]+cnt[2]>0);
+mot('M9','Pompa lumpur dan backwash',1.5,-3.2,.3,WZ,'x',.3,.1,()=>bw>0);
+mot('M10','Feeder pengisi karung',1.5,BX,1.2,0,'y',.3,.12,()=>cnt[5]>0);
+mot('M11','Sealer dan konveyor karung',.75,4.5,.65,.55,'y',.2,.09,()=>cnt[5]>0);
+const inst=mots.reduce((a,m)=>a+m.kw,0);$('pin').textContent=f1(inst,1);
+// ---- label mesin
+[['Crusher',CX,3.1,0],['Hopper penampung',HX,1.2,.6],['Spiral umpan',-3.4,1.4,.4],['Tangki cuci 300 L',TX,2.1,0],['Dewatering pendek',-.45,1.7,0],['Pengering rotary',DX,2.4,0],['Bagging 20 kg',BX,1.3,0],['Palet karung',5.3,1.1,0],
+['1 Air kotor, endapan',-2.5,.98,-3.1],['2 Filter pasir dan karbon',-1.5,.98,-3.1],['3 Air bersih',-.5,.98,-3.1]].forEach(l=>lab(l[0],l[1],l[2],l[3],'m'));
+// ---- kamera
+const views={'Seluruh jalur':[-.5,1,16,-.8,1,-.8],'Hopper dan tangki':[-.4,1,7.5,-3,1,-.3],'Sirkulasi air':[.05,.9,8,-1.5,.5,-2.3],'Pengering dan karung':[-.5,1,8,3.4,.8,.3]};
+let c={az:-.5,pol:1,rad:16,t:V(-.8,1,-.8)},g={az:-.5,pol:1,rad:16,t:V(-.8,1,-.8)};
+Object.keys(views).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{const v=views[k];g.az=v[0];g.pol=v[1];g.rad=v[2];g.t.set(v[3],v[4],v[5])};$('views').appendChild(b)});
+[['Nama mesin','m'],['Motor dan kW','e'],['Pipa dan valve','p']].forEach(a=>{const b=document.createElement('button');b.className='t';b.textContent=a[0];b.setAttribute('aria-pressed','true');b.onclick=()=>{show[a[1]]=!show[a[1]];b.setAttribute('aria-pressed',show[a[1]])};$('views').appendChild(b)});
+const ptr=new Map();let pd=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);pd=0};
+cv.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;if(ptr.size===1){g.az-=(e.clientX-o[0])*.006;g.pol=Math.min(1.5,Math.max(.15,g.pol-(e.clientY-o[1])*.006))}
+ ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const a=[...ptr.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)g.rad=Math.min(30,Math.max(3,g.rad*pd/d));pd=d}};
+cv.onwheel=e=>{e.preventDefault();g.rad=Math.min(30,Math.max(3,g.rad*(1+e.deltaY*.001)))};
+function size(){const w=stg.clientWidth,h=stg.clientHeight;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(stg);size();
+// ---- state mesin: batch tangki 3 tahap
+const PHN=['Isi: crusher ke hopper, spiral mengirim scrap ke tangki cuci','Cuci: agitator, air bersih masuk, air kotor ke kotak bersekat','Kuras: scrap ke dewatering, pengering, lalu karung'];
+PHN.forEach(()=>{const i=document.createElement('i');i.innerHTML='<b></b>';$('ph').appendChild(i)});
+let pt=0,ck=0,at=0,batch=1,paused=false,bagKg=0,bags=0,tot=0,mk=0,clog=0,sludge=0,turb=.15,kwh=0,nB=0,bk=0,rel=0,relAcc=0,lv=[.5,.8,.75],last=performance.now(),acc=0,pw=0;
+const ui=id=>+$(id).value,TD=210,FILL_T=90,DIS_T=60,HOPCAP=500,PM=.65;
+const kgNow=()=>300*ui('fill')/100*.4,cream=new T.Color(0xe8dec5),dirtC=new T.Color(0x6b5636),col=new T.Color();
+const cycle=()=>FILL_T+14+ui('wash')+DIS_T,capNow=()=>Math.min(kgNow()*3600/cycle(),ui('crush'));
+function setBags(){bagI.count=Math.min(bags,32);for(let b=0;b<bagI.count;b++){D.position.set(5.3+(b%2-.5)*.55,.16+Math.floor(b/4)%8*.16,.1+((b>>1)%2-.5)*.6);D.rotation.set(0,0,0);D.scale.set(1,1,1);D.updateMatrix();bagI.setMatrixAt(b,D.matrix)}bagI.instanceMatrix.needsUpdate=true}
+function idle(){for(let i=0;i<N;i++)if(PS[i].st===0)return i;return -1}
+const sw=(p,o,fillF)=>{const a=p.a+at*(ph===1?2.6:.9)*(.6+.4*p.s);o.set(TX+Math.cos(a)*p.r,TB+.05+p.h*Math.min(.45,.1+fillF*.6)+Math.sin(at*3+p.p)*.008,Math.sin(a)*p.r)};
+function step(dt){
+ ck+=dt;pt+=dt;const fillF=ui('fill')/100;cnt=[0,0,0,0,0,0];PS.forEach(p=>cnt[p.st]++);
+ if(hop<HOPCAP){hop=Math.min(HOPCAP,hop+ui('crush')/3600*dt);crushOn=true}else crushOn=false;
+ if(ph===0){if(nB===0){bk=kgNow();nB=Math.max(20,Math.round(bk/PM));rel=0;relAcc=0}
+  relAcc+=dt*nB/FILL_T;while(relAcc>=1&&rel<nB){const j=idle(),m=bk/nB;if(j<0||hop<m){relAcc=Math.min(relAcc,1);break}const p=PS[j];p.st=1;p.tt=0;p.m=m;hop-=m;rel++;relAcc--}
+  if(rel===nB&&cnt[1]===0){ph=1;pt=0}}
+ else if(ph===1){if(pt>=ui('wash')){ph=2;pt=0;relAcc=0;clog=Math.min(1,clog+.07);sludge=Math.min(1,sludge+.04);mk+=bk*.15;mkT=20}}
+ else{relAcc+=dt*nB/DIS_T;while(relAcc>=1){const j=PS.findIndex(p=>p.st===2);if(j<0)break;PS[j].st=3;PS[j].tt=0;relAcc--}
+  if(!PS.some(p=>p.st===2)){ph=0;pt=0;nB=0;batch++}}
+ PS.forEach(p=>{if(!p.st)return;p.tt+=dt;
+  if(p.st===1&&p.tt>=14){p.st=2;p.tt=0}else if(p.st===3&&p.tt>=12){p.st=4;p.tt=0}else if(p.st===4&&p.tt>=TD){p.st=5;p.tt=0}
+  else if(p.st===5&&p.tt>=7){bagKg+=p.m;tot+=p.m;p.st=0;while(bagKg>=20){bagKg-=20;bags++;setBags()}}});
+ if(bw>0)bw-=dt;if(mkT>0)mkT-=dt;
+ const W=ph===1,fl_=ui('flow'),tg=W?.3+.5*(1-Math.min(1,fl_/160))+clog*.25:.12+clog*.15;turb=Math.min(1,turb+(tg-turb)*(1-Math.exp(-dt*(W?.25:.12))));
+ const k=Math.min(1,dt*.35*fl_/80);lv[0]+=((ph>=1?.68:.45)-lv[0])*k;lv[2]+=((ph>=1?.5:.75)-lv[2])*k;
+ // power
+ pw=0;mots.forEach(m=>{const on=m.on();m.isOn=on;if(on)pw+=m.kw*m.lf});kwh+=pw*dt/3600;
+}
+function draw(dt){
+ at+=dt;const fillF=ui('fill')/100;
+ const aw=mots[2].isOn?(ph===1?5:2):0;ag.rotation.y+=dt*aw;spir.rotation.y+=dt*(mots[1].isOn?6:0);dew.rotation.y+=dt*(mots[3].isOn?6:0);dg.rotation.x+=dt*(mots[4].isOn?.9:0);fw.rotation.z+=dt*(mots[0].isOn?9:0);
+ const p0=pt/Math.max(1,ui('wash'));sheets.forEach((s,i)=>{s.visible=crushOn;s.position.y=2.45+i*.04-Math.sin(at*2+i)*.03});
+ hf.scale.y=Math.max(.001,hop/HOPCAP);hf.material.color.setHex(0xcdbf9d);
+ const o=V(0,0,0),o2=V(0,0,0);
+ for(let i=0;i<N;i++){const p=PS[i];if(!p.st){D.scale.set(0,0,0);D.updateMatrix();pmesh.setMatrixAt(i,D.matrix);pmesh.setColorAt(i,cream);continue}
+  const tt=p.tt;let x,y,z;sw(p,o,fillF);
+  const dth=-1.57+Math.sin(at*1.6+p.p),rho=Math.min(.45,.08+p.r),dy=DY+Math.sin(dth)*rho,dz=Math.cos(dth)*rho;
+  if(p.st===1){const q=tt/14;x=S0.x+(S1.x-S0.x)*q;y=S0.y+(S1.y-S0.y)*q+.1;z=Math.sin(q*30+p.p)*.07}
+  else if(p.st===2){if(tt<2){const q=tt/2;x=S1.x+(o.x-S1.x)*q;y=S1.y-(S1.y-o.y)*q*q;z=o.z*q}else{x=o.x;y=o.y;z=o.z}}
+  else if(p.st===3){const q=tt/12;if(q<.15){const k=q/.15;x=o.x+(D0.x-o.x)*k;y=o.y+(D0.y+.1-o.y)*k;z=o.z*(1-k)}else{const k=(q-.15)/.85;x=D0.x+(D1.x-D0.x)*k;y=D0.y+(D1.y-D0.y)*k+.1;z=Math.sin(k*20+p.p)*.06}}
+  else if(p.st===4){const q=tt/TD,ex=.65+q*1.7;if(tt<2){const k=tt/2;x=D1.x+(ex-D1.x)*k;y=D1.y+.1-(D1.y+.1-dy)*k*k;z=dz*k}else{x=ex;y=dy;z=dz}}
+  else{const q=tt/7;if(q<.65){const k=q/.65;x=2.55+1.05*k;y=.95-.05*k;z=0}else{const k=(q-.65)/.35;x=3.6+.2*k;y=.9-.4*k*k;z=0}}
+  D.position.set(x,y,z);D.rotation.set(p.p+at*.5*p.s,p.p*2+at*p.s,p.a);D.scale.set(1,1,1);D.updateMatrix();pmesh.setMatrixAt(i,D.matrix);
+  const dirt=p.st<=1?1:p.st===2?(ph===0?1:ph===1?1-p0:0):0,wet=p.st<=3?1:p.st===4?1-Math.min(1,p.tt/TD*1.4):0;
+  col.lerpColors(cream,dirtC,dirt*(.6+.4*p.s)).multiplyScalar((.88+.12*p.h)*(1-.3*wet));pmesh.setColorAt(i,col)}
+ pmesh.instanceMatrix.needsUpdate=true;pmesh.instanceColor.needsUpdate=true;
+ ww.material.color.lerpColors(cClear,cDirty,turb);wt[0].material.color.lerpColors(new T.Color(0x9a7a4e),cDirty,.5+sludge*.3);
+ wt[0].scale.y=lv[0]*.8;wt[1].scale.y=lv[1]*.8;wt[2].scale.y=lv[2]*.8;med[1].material.color.lerpColors(sandC,sandD,clog);
+ bagF.scale.set(1,Math.max(.001,bagKg/20*.52),1);
+ const on2=mots[7].isOn,v=on2?.3+ui('flow')/150*1.2:.05;
+ run(ML,v,at,(j,q)=>{const d=cp[j]+(cp[(j+1)%14]-cp[j])*q;return dc.lerpColors(cClear,cDirty,Math.min(1,d*(.35+.65*turb)*1.1))});
+ run(BL,mots[3].isOn?.6:.05,at,()=>dc.lerpColors(cClear,cDirty,.35+.65*turb));
+ HL.im.visible=mots[5].isOn;if(HL.im.visible)run(HL,1.1,at,()=>cHot);
+ vlv.forEach(v=>{if(!v.h)return;const o=v.on();v.h.rotation.y=(o^(v.ax==='z'))?0:Math.PI/2;v.h.material.color.setHex(o?0x2a9d5c:0xc0392b)});
+ BW.im.visible=SL.im.visible=bw>0;if(bw>0){run(BW,.9,at,j=>dc.lerpColors(cClear,cDirty,j>=5?.6:.05));run(SL,.7,at,()=>dc.copy(cDirty))}
+ MK.im.visible=mkT>0;if(mkT>0)run(MK,.9,at,()=>dc.copy(cClear));
+ CD.im.visible=cnt[4]>0;if(cnt[4]>0)run(CD,.35,at,()=>dc.set(0x9be0f5));
+ mots.forEach(m=>{if(m.mesh.material.color)m.mesh.material.color.setHex(m.isOn?(m.kw===36?0xff5a36:0x2fa86a):(m.kw===36?0xc0392b:0x5b6b78))});
+}
+function ui_(){
+ const kg=kgNow(),cap=capNow(),ok=cap>=720;$('cap').textContent=Math.round(cap);
+ $('capn').innerHTML=(ok?'<span class="ok">Memenuhi target minimal 720 kg/jam</span>':'<span class="no">Di bawah target 720 kg/jam</span>')+' (siklus '+f1(cycle()/60)+' menit, '+(ui('crush')<kg*3600/cycle()?'dibatasi crusher':'dibatasi tangki')+')';
+ [...$('ph').children].forEach((e,i)=>e.firstChild.style.width=(i<ph?100:i===ph?(ph===0?(nB?rel/nB:0):ph===1?pt/ui('wash'):1-PS.filter(p=>p.st===2).length/Math.max(1,nB))*100:0)+'%');
+ $('phn').textContent=(ph+1)+'. '+PHN[ph];$('bk').textContent=f1(kg);$('bt').textContent=batch;$('bags').textContent=bags;$('tot').textContent=f1(tot);$('hp').textContent=Math.round(hop);
+ const h=Math.floor(ck/3600),mi=Math.floor(ck%3600/60),s=Math.floor(ck%60);$('clk').textContent=h+':'+String(mi).padStart(2,'0')+':'+String(s).padStart(2,'0');
+ $('pnow').textContent=f1(pw);$('ken').textContent=f1(kwh);$('kt').textContent=tot>150?f1(kwh/(tot/1000),0):'-';
+ mots.forEach(m=>{m.row.classList.toggle('on',!!m.isOn);m.lb.classList.toggle('on',!!m.isOn)});
+ pls.forEach(l=>{const q=l.q(),v=q/60000/AR[l.sz];l.row.classList.toggle('on',q>0);l.em.textContent=l.sz+'" | '+f1(v,2)+' m/s'});
+ vlv.forEach(v=>{const o=v.on();v.row.classList.toggle('on',o);v.row.classList.toggle('cl',!o&&v.kind!=='check');v.em.textContent=v.kind==='check'?(o?'terbuka':'menahan'):(o?'buka':'tutup');v.lb.classList.toggle('on',o);v.lb.classList.toggle('off',!o)});
+ [0,1,2].forEach(i=>{$('l'+i).style.width=lv[i]*100+'%';$('e'+i).textContent=Math.round(lv[i]*100)+'%'});
+ $('l3').style.width=turb*100+'%';$('e3').textContent=Math.round(turb*100)+'%';$('l4').style.width=clog*100+'%';$('e4').textContent=Math.round(clog*100)+'%';
+ $('mk').textContent=f1(mk);$('sl').textContent=Math.round(sludge*100)+'%';
+ $('vf').textContent=ui('fill')+'% ('+Math.round(3*ui('fill'))+' L)';$('vw').textContent=ui('wash')+' dtk';$('vc').textContent=ui('crush')+' kg/jam';$('vq').textContent=ui('flow')+' L/mnt';$('vs').textContent=ui('spd')+'×'}
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Lanjut':'Jeda'};
+$('clean').onclick=()=>{clog=0;sludge=0;bw=30};
+const tv=V(0,0,0);
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!paused){let r=dt*ui('spd');while(r>0){const d=Math.min(.5,r);step(d);r-=d}}
+ draw(paused?0:dt);acc+=dt;if(acc>.12){acc=0;ui_()}
+ c.az+=(g.az-c.az)*.08;c.pol+=(g.pol-c.pol)*.08;c.rad+=(g.rad-c.rad)*.08;c.t.lerp(g.t,.08);
+ cam.position.set(c.t.x+c.rad*Math.sin(c.pol)*Math.sin(c.az),c.t.y+c.rad*Math.cos(c.pol),c.t.z+c.rad*Math.sin(c.pol)*Math.cos(c.az));cam.lookAt(c.t);rd.render(scene,cam);
+ const w=stg.clientWidth,h=stg.clientHeight;labs.forEach(l=>{tv.copy(l[1]).project(cam);const ok=tv.z<1&&show[l[2]];l[0].style.display=ok?'block':'none';if(ok)l[0].style.transform='translate('+(tv.x*.5+.5)*w+'px,'+(-tv.y*.5+.5)*h+'px) translate(-50%,-100%)'})}
+setBags();step(0);draw(0);ui_();requestAnimationFrame(loop);
+</script></body></html>
